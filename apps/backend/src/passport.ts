@@ -14,14 +14,12 @@ interface GithubEmailRes {
   visibility: 'private' | 'public';
 }
 
-// Load .env file - check multiple locations (backend dir, packages/db, or root)
 const envPaths = [
-  path.resolve(__dirname, '../.env'), // apps/backend/.env (from dist: apps/backend/dist -> apps/backend/.env)
-  path.resolve(__dirname, '../../../../packages/db/.env'), // packages/db/.env (from dist: apps/backend/dist -> packages/db/.env)
-  path.resolve(__dirname, '../../../../.env'), // root .env (from dist: apps/backend/dist -> root .env)
+  path.resolve(__dirname, '../.env'),
+  path.resolve(__dirname, '../../../../packages/db/.env'), 
+  path.resolve(__dirname, '../../../../.env'), 
 ];
 
-// Try each path and load the first one that exists
 for (const envPath of envPaths) {
   if (fs.existsSync(envPath)) {
     dotenv.config({ path: envPath });
@@ -29,7 +27,6 @@ for (const envPath of envPaths) {
   }
 }
 
-// Fallback to default dotenv behavior if none found
 if (!process.env.DATABASE_URL && !process.env.GOOGLE_CLIENT_ID) {
   dotenv.config();
 }

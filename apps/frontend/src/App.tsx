@@ -37,7 +37,6 @@ function AuthApp() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Bot and analysis routes should come AFTER specific routes to prevent catching wrong patterns */}
         <Route
           path="/"
           element={
@@ -82,7 +81,6 @@ function AuthApp() {
           <Route index element={<Themes />} />
           <Route path="themes" element={<Themes />} />
         </Route>
-        {/* Specific game routes BEFORE generic game route */}
         <Route
           path="/game/bot-easy"
           element={

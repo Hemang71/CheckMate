@@ -28,7 +28,6 @@ export class ChessEngine {
   }
 
   private initializeEngine() {
-    // Kick off async setup; callers wait on waitForReady().
     this.setupEngine();
   }
 
@@ -98,19 +97,15 @@ export class ChessEngine {
         }
       };
 
-      // Temporarily override handler
       this.stockfish.onmessage = messageHandler;
 
-      // Set position and search
       this.stockfish.postMessage(`position fen ${fen}`);
       this.stockfish.postMessage(`go depth ${this.config.depth} movetime ${this.config.time}`);
 
-      // Timeout fallback
       setTimeout(() => {
         if (!resolved) {
           console.warn('Engine timeout, using random move');
-          this.setupMessageHandler(); // restore
-          // Fallback to random legal move
+          this.setupMessageHandler();
           const moves = chess.moves({ verbose: true });
           if (moves.length > 0) {
             const randomMove = moves[Math.floor(Math.random() * moves.length)];
@@ -145,7 +140,6 @@ export class ChessEngine {
         
         if (!message) return;
 
-        // Look for evaluation in various formats
         if (message.includes('score cp')) {
           const match = message.match(/score cp\s+(-?\d+)/);
           if (match) {
@@ -154,7 +148,6 @@ export class ChessEngine {
           }
         }
         
-        // Also check for mate scores
         if (message.includes('score mate')) {
           const match = message.match(/score mate\s+(-?\d+)/);
           if (match) {
@@ -167,16 +160,13 @@ export class ChessEngine {
         if (message.includes('bestmove')) {
           if (!resolved) {
             resolved = true;
-            // Restore original handler
             this.setupMessageHandler();
-            // Evaluation is in centipawns, positive for white, negative for black
             console.log('Final evaluation:', evaluation);
             resolve(evaluation);
           }
         }
       };
 
-      // Save original handler
       const originalHandler = this.stockfish.onmessage;
       this.stockfish.onmessage = messageHandler;
       
@@ -201,7 +191,6 @@ export class ChessEngine {
       const to = moveString.substring(2, 4) as any;
       const promotion = moveString.length > 4 ? moveString[4] : undefined;
 
-      // Don't modify the board - just create a move object
       const moves = chess.moves({ verbose: true });
       const moveObj = moves.find(
         (m) =>
@@ -220,7 +209,6 @@ export class ChessEngine {
   private initializeUCI() {
     if (!this.stockfish) return;
     
-    // Initialize UCI
     this.stockfish.postMessage('uci');
     this.stockfish.postMessage('isready');
     this.stockfish.postMessage(`setoption name Skill Level value ${this.config.skill}`);

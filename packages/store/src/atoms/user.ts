@@ -1,18 +1,13 @@
 import { atom, selector } from 'recoil';
 
-/**
- * Gets the backend URL dynamically based on the current window location.
- * This allows the app to work when accessed from different devices/networks.
- */
+
 function getBackendUrl(): string {
-  // In browser environment, use current window location
   if (typeof window !== 'undefined') {
     const protocol = window.location.protocol;
     const hostname = window.location.hostname;
     return `${protocol}//${hostname}:3000`;
   }
 
-  // Fallback for SSR or other environments
   return 'http://localhost:3000';
 }
 

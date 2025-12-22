@@ -1,6 +1,5 @@
 import { Color, PieceSymbol, Square } from 'chess.js';
 
-// Import chess piece images
 import bb from '../../assets/images/bb.png';
 import bk from '../../assets/images/bk.png';
 import bn from '../../assets/images/bn.png';

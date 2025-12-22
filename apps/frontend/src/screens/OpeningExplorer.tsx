@@ -44,11 +44,9 @@ function lookupEco(path: string[]): EcoEntry | null {
   return null;
 }
 
-// Calculate best move score (weighted by popularity and win rate)
 function calculateBestMoveScore(node: OpeningNode, isWhite: boolean): number {
   const total = node.count || 1;
   const winRate = isWhite ? node.whiteWins / total : node.blackWins / total;
-  // Combine popularity (count) and win rate
   return node.count * winRate;
 }
 
@@ -73,7 +71,6 @@ const TreeNode: React.FC<{
   const drawRate = (node.draws / total) * 100;
   const blackRate = (node.blackWins / total) * 100;
 
-  // if search is active, show nodes that match or have matching descendants
   const subtreeHasMatch = (n: OpeningNode): boolean => {
     if (search && n.san && n.san.toLowerCase().includes(search.toLowerCase())) return true;
     return Object.values(n.children).some((c) => subtreeHasMatch(c));
@@ -81,7 +78,6 @@ const TreeNode: React.FC<{
 
   if (search && !subtreeHasMatch(node) && !matchesSearch) return null;
 
-  // Determine best child for highlighting
   const isWhiteMove = moveNumber % 2 === 1;
   const bestChild =
     children.length > 0
@@ -268,12 +264,10 @@ const OpeningExplorer: React.FC = () => {
           const json = await res.json();
           const parseTime = Date.now() - startTime;
 
-          // Count games from root node (root.count represents total games)
           const gameCount = json.totalGames || json.count || 0;
           setParseStats({ games: gameCount, time: parseTime });
           setTree(json);
 
-          // Auto-expand first level
           const firstLevelKeys = Object.keys(json.children || {});
           const initialExpanded: Record<string, boolean> = {};
           firstLevelKeys.slice(0, 5).forEach((key) => {
@@ -284,12 +278,10 @@ const OpeningExplorer: React.FC = () => {
           const built = buildOpeningTreeFromPgn(txt);
           const parseTime = Date.now() - startTime;
 
-          // Count games from root node (root.count represents total games)
           const gameCount = built.count || 0;
           setParseStats({ games: gameCount, time: parseTime });
           setTree(built);
 
-          // Auto-expand first level
           const firstLevelKeys = Object.keys(built.children || {});
           const initialExpanded: Record<string, boolean> = {};
           firstLevelKeys.slice(0, 5).forEach((key) => {
@@ -348,7 +340,6 @@ const OpeningExplorer: React.FC = () => {
         )
         : null;
 
-    // ECO detection using ECO table (longest prefix match)
     const ecoEntry = lookupEco(path);
     const eco = ecoEntry ? `${ecoEntry.code} — ${ecoEntry.name}` : null;
 

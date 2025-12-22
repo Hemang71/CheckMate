@@ -180,11 +180,9 @@ export const ChessBoard = memo(
             to: move.to,
           });
 
-          // Try to use the 'after' property if available, otherwise rebuild position
           if (move.after) {
             chess.load(move.after);
           } else {
-            // Rebuild position by replaying moves up to this index
             chess.reset();
             for (let i = 0; i <= userSelectedMoveIndex; i++) {
               try {
@@ -201,7 +199,6 @@ export const ChessBoard = memo(
     }, [userSelectedMoveIndex, moves]);
 
     useEffect(() => {
-      // Only update board when NOT viewing history
       if (userSelectedMoveIndex === null) {
         setBoard(chess.board());
       }
@@ -235,10 +232,7 @@ export const ChessBoard = memo(
                     return (
                       <div
                         onClick={() => {
-                          // If game has ended, only allow viewing/navigation, not actual moves
                           if (!started) {
-                            // Allow history navigation by clicking squares
-                            // If we're viewing history, restore to live position when clicking
                             if (userSelectedMoveIndex !== null) {
                               chess.reset();
                               moves.forEach((move) => {
@@ -255,11 +249,8 @@ export const ChessBoard = memo(
                             return;
                           }
 
-                          // If we're viewing history, first jump back to the live position
-                          // and recompute the clicked square from the updated chess instance.
                           let effectiveSquare = square;
                           if (userSelectedMoveIndex !== null) {
-                            // Restore chess instance to the latest position by replaying all moves
                             chess.reset();
                             moves.forEach((move) => {
                               try {
@@ -270,13 +261,11 @@ export const ChessBoard = memo(
                             });
                             setBoard(chess.board());
                             setUserSelectedMoveIndex(null);
-                            // Recompute the square after restoring the chess instance
                             effectiveSquare = chess.get(squareRepresentation);
                           }
 
                           const effectiveIsPiece = !!effectiveSquare;
 
-                          // Only allow interaction if it's the correct turn
                           if (!from && effectiveSquare?.color !== chess.turn()) return;
                           if (!allowBothColors && myColor !== chess.turn()) return;
 
@@ -337,7 +326,6 @@ export const ChessBoard = memo(
                                 if (moveResult.san.includes('#')) {
                                   setGameOver(true);
                                 }
-                                // Debug: log outgoing move
                                 console.log('ChessBoard sending move to socket:', moveResult);
                                 socket.send(
                                   JSON.stringify({

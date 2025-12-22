@@ -1,5 +1,3 @@
-/* eslint-disable no-case-declarations */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useRef, useState } from 'react';
 import MoveSound from '/move.wav';
 import { Button } from '../components/Button';
@@ -11,7 +9,6 @@ import MovesTable from '../components/MovesTable';
 import { useUser } from '@repo/store/useUser';
 import { UserAvatar } from '../components/UserAvatar';
 
-// TODO: Move together, there's code repetition here
 export const INIT_GAME = 'init_game';
 export const MOVE = 'move';
 export const OPPONENT_DISCONNECTED = 'opponent_disconnected';
@@ -64,7 +61,6 @@ export const Game = () => {
   const user = useUser();
 
   const navigate = useNavigate();
-  // Todo move to store/context
   const [chess, _setChess] = useState(new Chess());
   const [board, setBoard] = useState(chess.board());
   const [added, setAdded] = useState(false);
@@ -234,7 +230,6 @@ export const Game = () => {
         default:
           console.warn('Unhandled socket message type:', message.type);
           console.warn('Full unhandled message:', JSON.stringify(message, null, 2));
-          // Check if it's GAME_ADDED with different casing
           if (message.type && message.type.toLowerCase() === 'game_added') {
             console.log('Found game_added with different casing, handling...');
             const extractedGameId = message.gameId || message.gameID || message.payload?.gameId || message.payload?.gameID || '';
@@ -268,7 +263,6 @@ export const Game = () => {
       setAdded(false);
     };
     
-    // Cleanup function
     const cleanup = () => {
       console.log('Game useEffect cleanup: Removing message handler');
       if (socket) {
@@ -413,12 +407,7 @@ export const Game = () => {
               </div>
             </div>
             <div className="rounded-card pt-2 bg-bgAuxiliary1 flex-1 overflow-auto h-[95vh] overflow-y-scroll no-scrollbar border border-borderColor">
-              {/* Debug info - remove after fixing */}
-              {/* {process.env.NODE_ENV === 'development' && (
-                // <div className="p-2 bg-bgAuxiliary2 text-xs text-textSecondary mb-2">
-                //   Debug: added={added ? 'true' : 'false'}, gameID={gameID || '(empty)'}, started={started ? 'true' : 'false'}
-                // </div>
-              )} */}
+
               {!started ? (
                 <div className="pt-8 flex justify-center w-full">
                   {added && gameID ? (

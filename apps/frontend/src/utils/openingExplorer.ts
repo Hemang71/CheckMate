@@ -24,12 +24,9 @@ function parseResultFromHeaders(pgn: string): '1-0' | '0-1' | '1/2-1/2' | '*' {
   return (m[1] as any) || '*';
 }
 
-// Parse a PGN string containing one or more games and build opening tree
 export function buildOpeningTreeFromPgn(pgnText: string): OpeningNode {
   const root = createEmptyNode(null);
 
-  // Split into games by blank line between headers and moves
-  // A very permissive split: two or more newlines
   const rawGames = pgnText
     .split(/\n\s*\n(?=\[)|\r\n\s*\r\n(?=\[)/)
     .map((s) => s.trim())
@@ -45,15 +42,12 @@ export function buildOpeningTreeFromPgn(pgnText: string): OpeningNode {
       } else if (typeof (chess as any).loadPgn === 'function') {
         (chess as any).loadPgn(raw);
       } else {
-        // can't load PGN on this chess.js version — skip
         throw new Error('No PGN loader available');
       }
     } catch (e) {
-      // skip malformed or unsupported game
       continue;
     }
 
-    // Use SAN history to build opening path
     const history = chess.history();
 
     let node = root;
@@ -68,7 +62,6 @@ export function buildOpeningTreeFromPgn(pgnText: string): OpeningNode {
       node.count++;
     }
 
-    // assign result to root path (we'll credit the last node)
     if (history.length > 0) {
       const lastSan = history[history.length - 1];
       const lastNode = findNodeByPath(root, history);
@@ -78,14 +71,12 @@ export function buildOpeningTreeFromPgn(pgnText: string): OpeningNode {
         else if (result === '1/2-1/2') lastNode.draws++;
       }
     } else {
-      // game with no moves
       if (result === '1-0') root.whiteWins++;
       else if (result === '0-1') root.blackWins++;
       else if (result === '1/2-1/2') root.draws++;
     }
   }
 
-  // Aggregate child stats into parent nodes recursively
   aggregateStats(root);
 
   return root;

@@ -44,8 +44,6 @@ export const BotGame = () => {
   const { gameId } = useParams<{ gameId: string }>();
   const location = useLocation();
 
-  // Derive difficulty from route param when available (e.g. /game/:gameId)
-  // or from the pathname for specific routes like /game/bot-easy
   const difficultyFromParam = (gameId?.split('-')[1] as DifficultyLevel) || undefined;
   const difficultyFromPathMatch = (() => {
     const m = location.pathname.match(/bot-(easy|medium|hard)/i);
@@ -80,7 +78,6 @@ export const BotGame = () => {
       return;
     }
 
-    // Initialize game
     const botPlayer: Player = {
       id: 'bot',
       name: `AI (${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)})`,
@@ -100,10 +97,8 @@ export const BotGame = () => {
 
     setStarted(true);
 
-    // Initialize engine
     engineRef.current = new ChessEngine(difficulty);
 
-    // If user plays black, AI (white) moves first
     if (userColor === 'b') {
       setTimeout(() => {
         makeEngineMove();
@@ -117,11 +112,9 @@ export const BotGame = () => {
     };
   }, [user, difficulty, userColor]);
 
-  // Persist last bot game locally so the analysis page can load it even if navigation state is missing
   useEffect(() => {
     if (!result) return;
     try {
-      // Always use chess.history with SAN so analysis has the full replay
       const movesToPersist = chess.history({ verbose: true }) as Move[];
 
       sessionStorage.setItem(
@@ -138,10 +131,8 @@ export const BotGame = () => {
     }
   }, [result, moves, userColor, chess]);
 
-  // Continuously persist the latest game state so analysis always has data, even before the game ends
   useEffect(() => {
     try {
-      // Always persist the full verbose history so we retain SAN and promotions
       const movesToPersist = chess.history({ verbose: true }) as Move[];
       sessionStorage.setItem(
         'lastBotGameAnalysis',
@@ -155,9 +146,6 @@ export const BotGame = () => {
     } catch (err) {
       console.warn('Unable to persist in-progress bot game for analysis', err);
     }
-    // We intentionally omit `result` from deps here because the result-specific persistence
-    // is handled in a dedicated effect above.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moves, userColor, chess]);
 
   const makeEngineMove = async () => {
@@ -187,7 +175,6 @@ export const BotGame = () => {
           setBoard(chess.board());
           moveAudio.play();
 
-          // Check if game is over
           if (chess.isGameOver()) {
             const gameResult = chess.isDraw()
               ? Result.DRAW
@@ -231,19 +218,12 @@ export const BotGame = () => {
       if (!started || chess.isGameOver()) return;
 
       try {
-        // It's possible the ChessBoard component already applied the move directly
-        // to the shared `chess` instance before sending it through the mock socket.
-        // In that case `chess.turn()` will already be the opponent's turn (not userColor)
-        // and calling `chess.move()` again will fail. Detect that situation and
-        // accept the move without trying to re-apply it.
         const moveAlreadyApplied = chess.turn() !== userColor;
 
         let moveResult: Move | null = null;
 
         if (moveAlreadyApplied) {
           console.log('Detected move already applied to chess instance. Accepting and updating state.');
-          // Use the incoming move as the canonical move object for our history.
-          // We don't call `chess.move()` because the board was already mutated by ChessBoard.
           moveResult = move as Move;
         } else {
           if (isPromoting(chess, move.from, move.to)) {
@@ -258,7 +238,6 @@ export const BotGame = () => {
           setMoves((moves) => [...moves, moveResult as Move]);
           setBoard(chess.board());
 
-          // Check if game is over
           if (chess.isGameOver()) {
             const gameResult = chess.isDraw()
               ? Result.DRAW
@@ -272,7 +251,6 @@ export const BotGame = () => {
             });
             setStarted(false);
           } else {
-            // Engine's turn (or continue the game flow)
             console.log('Scheduling engine move in 500ms');
             setTimeout(() => {
               console.log('Calling makeEngineMove from handleUserMove');
@@ -280,7 +258,6 @@ export const BotGame = () => {
             }, 500);
           }
         } else {
-          // If moveResult is falsy, still update board and schedule engine as a fallback.
           console.warn(
             'User move could not be applied (moveResult null). Updating board and scheduling engine as fallback.'
           );
@@ -331,15 +308,12 @@ export const BotGame = () => {
   };
 
   const handleResign = () => {
-    // Player resigns — opponent (AI or other) wins
     const opponentColor = userColor === 'w' ? 'b' : 'w';
     const gameResult: GameResult = {
       result: opponentColor === 'w' ? Result.WHITE_WINS : Result.BLACK_WINS,
       by: 'Resignation',
     };
 
-    // Immediately persist game state for analysis before setting result
-    // Use full verbose history to include SAN and promotions
     const currentMoves = chess.history({ verbose: true }) as Move[];
     const currentFen = chess.fen();
 
@@ -370,13 +344,11 @@ export const BotGame = () => {
   };
 
   const handleDraw = () => {
-    // Offer draw (for now, auto-accept in bot mode)
     const gameResult: GameResult = {
       result: Result.DRAW,
       by: 'Mutual Agreement',
     };
 
-    // Immediately persist game state for analysis
     const currentMoves = chess.history({ verbose: true }) as Move[];
 
     try {
@@ -397,7 +369,6 @@ export const BotGame = () => {
     setStarted(false);
   };
 
-  // Create a mock socket for the ChessBoard component
   const mockSocket = useMemo(
     () =>
       ({
@@ -423,7 +394,6 @@ export const BotGame = () => {
           blackPlayer={gameMetadata?.blackPlayer}
           whitePlayer={gameMetadata?.whitePlayer}
           gameResult={result}
-          // Always send full verbose history so analysis loads the entire game
           moves={chess.history({ verbose: true }) as Move[]}
           userColor={userColor}
         />
